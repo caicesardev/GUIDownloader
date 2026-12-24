@@ -216,3 +216,6 @@ __marimo__/
 .streamlit/secrets.toml
 app/ui/__pycache__/ui_MainWindow.cpython-39.pyc
 *.pyc
+
+# Compiled Qt translations (embedded in app/translations_rc.py)
+*.qm

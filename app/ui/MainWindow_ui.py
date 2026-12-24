@@ -11,285 +11,268 @@
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
     QSize, QTime, QUrl, Qt)
-from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
-    QCursor, QFont, QFontDatabase, QGradient,
-    QIcon, QImage, QKeySequence, QLinearGradient,
-    QPainter, QPalette, QPixmap, QRadialGradient,
-    QTransform)
-from PySide6.QtWidgets import (QApplication, QComboBox, QFormLayout, QFrame,
-    QGridLayout, QLabel, QLineEdit, QMainWindow,
-    QMenu, QMenuBar, QProgressBar, QPushButton,
-    QSizePolicy, QStatusBar, QTabWidget, QVBoxLayout,
-    QWidget)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel,
+    QLineEdit, QMainWindow, QSizePolicy, QSpacerItem,
+    QStackedWidget, QVBoxLayout, QWidget)
+
+from src.widgets.cat_progress_bar import CatProgressBar
+from src.widgets.hard_shadow import (HardShadowButton, HardShadowCard)
+from src.widgets.outlined_label import OutlinedLabel
+from src.widgets.svg_picture import SvgPicture
 import images_rc
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(640, 460)
+        MainWindow.resize(740, 700)
+        MainWindow.setMinimumSize(QSize(660, 600))
+        MainWindow.setAcceptDrops(True)
+        MainWindow.setWindowTitle(u"GUIDownloader")
         icon = QIcon()
-        icon.addFile(u":/res/images/downloading.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon.addFile(u":/res/images/logo.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         MainWindow.setWindowIcon(icon)
-        self.action_about = QAction(MainWindow)
-        self.action_about.setObjectName(u"action_about")
-        self.action_about_qt = QAction(MainWindow)
-        self.action_about_qt.setObjectName(u"action_about_qt")
-        self.action_settings = QAction(MainWindow)
-        self.action_settings.setObjectName(u"action_settings")
-        self.action_restart = QAction(MainWindow)
-        self.action_restart.setObjectName(u"action_restart")
-        self.action_exit = QAction(MainWindow)
-        self.action_exit.setObjectName(u"action_exit")
-        self.centralwidget = QWidget(MainWindow)
-        self.centralwidget.setObjectName(u"centralwidget")
-        font = QFont()
-        font.setFamilies([u"Inter"])
-        font.setPointSize(11)
-        font.setStyleStrategy(QFont.PreferAntialias)
-        font.setHintingPreference(QFont.PreferFullHinting)
-        self.centralwidget.setFont(font)
-        self.gridLayout = QGridLayout(self.centralwidget)
-        self.gridLayout.setObjectName(u"gridLayout")
-        self.central_frame = QFrame(self.centralwidget)
-        self.central_frame.setObjectName(u"central_frame")
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
-        sizePolicy.setHorizontalStretch(0)
-        sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.central_frame.sizePolicy().hasHeightForWidth())
-        self.central_frame.setSizePolicy(sizePolicy)
-        self.verticalLayout = QVBoxLayout(self.central_frame)
-        self.verticalLayout.setSpacing(16)
-        self.verticalLayout.setObjectName(u"verticalLayout")
-        self.verticalLayout.setContentsMargins(20, -1, 20, -1)
-        self.lbl_frame = QFrame(self.central_frame)
-        self.lbl_frame.setObjectName(u"lbl_frame")
-        sizePolicy.setHeightForWidth(self.lbl_frame.sizePolicy().hasHeightForWidth())
-        self.lbl_frame.setSizePolicy(sizePolicy)
-        self.lbl_frame.setFrameShape(QFrame.Shape.NoFrame)
-        self.verticalLayout_2 = QVBoxLayout(self.lbl_frame)
-        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
-        self.verticalLayout_2.setContentsMargins(-1, -1, -1, 0)
-        self.lbl_app_name = QLabel(self.lbl_frame)
+        self.central_widget = QWidget(MainWindow)
+        self.central_widget.setObjectName(u"central_widget")
+        self.main_layout = QVBoxLayout(self.central_widget)
+        self.main_layout.setSpacing(18)
+        self.main_layout.setObjectName(u"main_layout")
+        self.main_layout.setContentsMargins(24, 20, 24, 20)
+        self.header_layout = QHBoxLayout()
+        self.header_layout.setSpacing(8)
+        self.header_layout.setObjectName(u"header_layout")
+        self.lbl_app_name = OutlinedLabel(self.central_widget)
         self.lbl_app_name.setObjectName(u"lbl_app_name")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        sizePolicy1.setHorizontalStretch(0)
-        sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.lbl_app_name.sizePolicy().hasHeightForWidth())
-        self.lbl_app_name.setSizePolicy(sizePolicy1)
-        font1 = QFont()
-        font1.setFamilies([u"Inter"])
-        font1.setPointSize(17)
-        font1.setBold(True)
-        font1.setStyleStrategy(QFont.PreferAntialias)
-        font1.setHintingPreference(QFont.PreferFullHinting)
-        self.lbl_app_name.setFont(font1)
+        self.lbl_app_name.setText(u"GUIDownloader")
 
-        self.verticalLayout_2.addWidget(self.lbl_app_name)
+        self.header_layout.addWidget(self.lbl_app_name)
 
-        self.lbl_app_description = QLabel(self.lbl_frame)
-        self.lbl_app_description.setObjectName(u"lbl_app_description")
-        sizePolicy1.setHeightForWidth(self.lbl_app_description.sizePolicy().hasHeightForWidth())
-        self.lbl_app_description.setSizePolicy(sizePolicy1)
-        self.lbl_app_description.setWordWrap(True)
+        self.header_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.verticalLayout_2.addWidget(self.lbl_app_description)
+        self.header_layout.addItem(self.header_spacer)
+
+        self.btn_settings = HardShadowButton(self.central_widget)
+        self.btn_settings.setObjectName(u"btn_settings")
+#if QT_CONFIG(shortcut)
+        self.btn_settings.setShortcut(u"Ctrl+,")
+#endif // QT_CONFIG(shortcut)
+
+        self.header_layout.addWidget(self.btn_settings)
+
+        self.btn_about = HardShadowButton(self.central_widget)
+        self.btn_about.setObjectName(u"btn_about")
+
+        self.header_layout.addWidget(self.btn_about)
 
 
-        self.verticalLayout.addWidget(self.lbl_frame)
+        self.main_layout.addLayout(self.header_layout)
 
-        self.inputs_frame = QFrame(self.central_frame)
-        self.inputs_frame.setObjectName(u"inputs_frame")
-        self.inputs_frame.setFrameShape(QFrame.Shape.NoFrame)
-        self.verticalLayout_3 = QVBoxLayout(self.inputs_frame)
-        self.verticalLayout_3.setSpacing(9)
-        self.verticalLayout_3.setObjectName(u"verticalLayout_3")
-        self.verticalLayout_3.setContentsMargins(-1, 0, -1, 0)
-        self.url_input = QLineEdit(self.inputs_frame)
+        self.content_card = HardShadowCard(self.central_widget)
+        self.content_card.setObjectName(u"content_card")
+        self.content_layout = QVBoxLayout(self.content_card)
+        self.content_layout.setSpacing(12)
+        self.content_layout.setObjectName(u"content_layout")
+        self.content_layout.setContentsMargins(20, 24, 20, 18)
+        self.url_layout = QHBoxLayout()
+        self.url_layout.setSpacing(8)
+        self.url_layout.setObjectName(u"url_layout")
+        self.url_input = QLineEdit(self.content_card)
         self.url_input.setObjectName(u"url_input")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        sizePolicy2.setHorizontalStretch(0)
-        sizePolicy2.setVerticalStretch(0)
-        sizePolicy2.setHeightForWidth(self.url_input.sizePolicy().hasHeightForWidth())
-        self.url_input.setSizePolicy(sizePolicy2)
-        self.url_input.setMinimumSize(QSize(0, 35))
-        self.url_input.setFont(font)
+        self.url_input.setMinimumSize(QSize(0, 40))
+        self.url_input.setClearButtonEnabled(True)
 
-        self.verticalLayout_3.addWidget(self.url_input)
+        self.url_layout.addWidget(self.url_input)
 
-        self.tab_widget = QTabWidget(self.inputs_frame)
-        self.tab_widget.setObjectName(u"tab_widget")
-        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy3.setHorizontalStretch(0)
-        sizePolicy3.setVerticalStretch(0)
-        sizePolicy3.setHeightForWidth(self.tab_widget.sizePolicy().hasHeightForWidth())
-        self.tab_widget.setSizePolicy(sizePolicy3)
-        self.tab_widget.setMinimumSize(QSize(0, 130))
-        self.tab_widget.setFont(font)
-        self.video_tab = QWidget()
-        self.video_tab.setObjectName(u"video_tab")
-        self.video_form_layout = QFormLayout(self.video_tab)
-        self.video_form_layout.setObjectName(u"video_form_layout")
-        self.video_form_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-        self.lbl_video_quality = QLabel(self.video_tab)
-        self.lbl_video_quality.setObjectName(u"lbl_video_quality")
+        self.btn_paste = HardShadowButton(self.content_card)
+        self.btn_paste.setObjectName(u"btn_paste")
+        self.btn_paste.setMinimumSize(QSize(90, 40))
 
-        self.video_form_layout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.lbl_video_quality)
-
-        self.combo_video_quality = QComboBox(self.video_tab)
-        self.combo_video_quality.setObjectName(u"combo_video_quality")
-        self.combo_video_quality.setEnabled(False)
-        self.combo_video_quality.setMinimumSize(QSize(0, 33))
-        self.combo_video_quality.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.video_form_layout.setWidget(0, QFormLayout.ItemRole.FieldRole, self.combo_video_quality)
-
-        self.lbl_video_format = QLabel(self.video_tab)
-        self.lbl_video_format.setObjectName(u"lbl_video_format")
-
-        self.video_form_layout.setWidget(1, QFormLayout.ItemRole.LabelRole, self.lbl_video_format)
-
-        self.combo_video_format = QComboBox(self.video_tab)
-        self.combo_video_format.setObjectName(u"combo_video_format")
-        self.combo_video_format.setEnabled(False)
-        self.combo_video_format.setMinimumSize(QSize(0, 33))
-        self.combo_video_format.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.video_form_layout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.combo_video_format)
-
-        self.tab_widget.addTab(self.video_tab, "")
-        self.audio_tab = QWidget()
-        self.audio_tab.setObjectName(u"audio_tab")
-        self.audio_form_layout = QFormLayout(self.audio_tab)
-        self.audio_form_layout.setObjectName(u"audio_form_layout")
-        self.audio_form_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-        self.lbl_audio_quality = QLabel(self.audio_tab)
-        self.lbl_audio_quality.setObjectName(u"lbl_audio_quality")
-
-        self.audio_form_layout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.lbl_audio_quality)
-
-        self.combo_audio_quality = QComboBox(self.audio_tab)
-        self.combo_audio_quality.setObjectName(u"combo_audio_quality")
-        self.combo_audio_quality.setEnabled(False)
-        self.combo_audio_quality.setMinimumSize(QSize(0, 33))
-        self.combo_audio_quality.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.audio_form_layout.setWidget(0, QFormLayout.ItemRole.FieldRole, self.combo_audio_quality)
-
-        self.lbl_audio_format = QLabel(self.audio_tab)
-        self.lbl_audio_format.setObjectName(u"lbl_audio_format")
-
-        self.audio_form_layout.setWidget(1, QFormLayout.ItemRole.LabelRole, self.lbl_audio_format)
-
-        self.combo_audio_format = QComboBox(self.audio_tab)
-        self.combo_audio_format.setObjectName(u"combo_audio_format")
-        self.combo_audio_format.setEnabled(False)
-        self.combo_audio_format.setMinimumSize(QSize(0, 33))
-        self.combo_audio_format.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.audio_form_layout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.combo_audio_format)
-
-        self.tab_widget.addTab(self.audio_tab, "")
-
-        self.verticalLayout_3.addWidget(self.tab_widget)
-
-        self.progress_bar = QProgressBar(self.inputs_frame)
-        self.progress_bar.setObjectName(u"progress_bar")
-        self.progress_bar.setValue(0)
-
-        self.verticalLayout_3.addWidget(self.progress_bar)
-
-        self.download_button = QPushButton(self.inputs_frame)
-        self.download_button.setObjectName(u"download_button")
-        self.download_button.setEnabled(False)
-        self.download_button.setMinimumSize(QSize(0, 35))
-        self.download_button.setFont(font)
-        self.download_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_3.addWidget(self.download_button)
+        self.url_layout.addWidget(self.btn_paste)
 
 
-        self.verticalLayout.addWidget(self.inputs_frame)
+        self.content_layout.addLayout(self.url_layout)
+
+        self.lbl_url_error = QLabel(self.content_card)
+        self.lbl_url_error.setObjectName(u"lbl_url_error")
+        self.lbl_url_error.setVisible(False)
+
+        self.content_layout.addWidget(self.lbl_url_error)
+
+        self.page_stack = QStackedWidget(self.content_card)
+        self.page_stack.setObjectName(u"page_stack")
+        self.empty_card = QFrame()
+        self.empty_card.setObjectName(u"empty_card")
+        self.empty_layout = QVBoxLayout(self.empty_card)
+        self.empty_layout.setSpacing(8)
+        self.empty_layout.setObjectName(u"empty_layout")
+        self.empty_top_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.empty_layout.addItem(self.empty_top_spacer)
+
+        self.picture_empty = SvgPicture(self.empty_card)
+        self.picture_empty.setObjectName(u"picture_empty")
+        self.picture_empty.setMinimumSize(QSize(240, 146))
+        self.picture_empty.setMaximumSize(QSize(240, 146))
+        self.picture_empty.setProperty(u"source", u":/res/images/cats/asleep.svg")
+
+        self.empty_layout.addWidget(self.picture_empty, 0, Qt.AlignmentFlag.AlignHCenter)
+
+        self.lbl_empty_title = QLabel(self.empty_card)
+        self.lbl_empty_title.setObjectName(u"lbl_empty_title")
+        self.lbl_empty_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_empty_title.setWordWrap(True)
+
+        self.empty_layout.addWidget(self.lbl_empty_title)
+
+        self.lbl_empty_text = QLabel(self.empty_card)
+        self.lbl_empty_text.setObjectName(u"lbl_empty_text")
+        self.lbl_empty_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_empty_text.setWordWrap(True)
+        self.lbl_empty_text.setProperty(u"muted", True)
+
+        self.empty_layout.addWidget(self.lbl_empty_text)
+
+        self.empty_bottom_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.empty_layout.addItem(self.empty_bottom_spacer)
+
+        self.page_stack.addWidget(self.empty_card)
+        self.loading_card = QFrame()
+        self.loading_card.setObjectName(u"loading_card")
+        self.loading_layout = QVBoxLayout(self.loading_card)
+        self.loading_layout.setSpacing(16)
+        self.loading_layout.setObjectName(u"loading_layout")
+        self.loading_layout.setContentsMargins(40, -1, 40, -1)
+        self.loading_top_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.loading_layout.addItem(self.loading_top_spacer)
+
+        self.lbl_loading = QLabel(self.loading_card)
+        self.lbl_loading.setObjectName(u"lbl_loading")
+        self.lbl_loading.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_loading.setWordWrap(True)
+
+        self.loading_layout.addWidget(self.lbl_loading)
+
+        self.loading_bar = CatProgressBar(self.loading_card)
+        self.loading_bar.setObjectName(u"loading_bar")
+        self.loading_bar.setMaximum(0)
+        self.loading_bar.setTextVisible(False)
+
+        self.loading_layout.addWidget(self.loading_bar)
+
+        self.loading_bottom_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.loading_layout.addItem(self.loading_bottom_spacer)
+
+        self.page_stack.addWidget(self.loading_card)
+        self.failure_card = QFrame()
+        self.failure_card.setObjectName(u"failure_card")
+        self.failure_layout = QVBoxLayout(self.failure_card)
+        self.failure_layout.setSpacing(12)
+        self.failure_layout.setObjectName(u"failure_layout")
+        self.failure_layout.setContentsMargins(40, -1, 40, -1)
+        self.failure_top_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.failure_layout.addItem(self.failure_top_spacer)
+
+        self.picture_failure = SvgPicture(self.failure_card)
+        self.picture_failure.setObjectName(u"picture_failure")
+        self.picture_failure.setMinimumSize(QSize(134, 120))
+        self.picture_failure.setMaximumSize(QSize(134, 120))
+        self.picture_failure.setProperty(u"source", u":/res/images/cats/failure.svg")
+
+        self.failure_layout.addWidget(self.picture_failure, 0, Qt.AlignmentFlag.AlignHCenter)
+
+        self.lbl_failure_title = QLabel(self.failure_card)
+        self.lbl_failure_title.setObjectName(u"lbl_failure_title")
+        self.lbl_failure_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_failure_title.setWordWrap(True)
+
+        self.failure_layout.addWidget(self.lbl_failure_title)
+
+        self.lbl_failure_text = QLabel(self.failure_card)
+        self.lbl_failure_text.setObjectName(u"lbl_failure_text")
+        self.lbl_failure_text.setText(u"")
+        self.lbl_failure_text.setTextFormat(Qt.TextFormat.PlainText)
+        self.lbl_failure_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_failure_text.setWordWrap(True)
+        self.lbl_failure_text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+
+        self.failure_layout.addWidget(self.lbl_failure_text)
+
+        self.failure_buttons_layout = QHBoxLayout()
+        self.failure_buttons_layout.setObjectName(u"failure_buttons_layout")
+        self.failure_left_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.failure_buttons_layout.addItem(self.failure_left_spacer)
+
+        self.btn_failure_settings = HardShadowButton(self.failure_card)
+        self.btn_failure_settings.setObjectName(u"btn_failure_settings")
+        self.btn_failure_settings.setMinimumSize(QSize(0, 38))
+
+        self.failure_buttons_layout.addWidget(self.btn_failure_settings)
+
+        self.btn_retry = HardShadowButton(self.failure_card)
+        self.btn_retry.setObjectName(u"btn_retry")
+        self.btn_retry.setMinimumSize(QSize(0, 38))
+        self.btn_retry.setProperty(u"primary", True)
+
+        self.failure_buttons_layout.addWidget(self.btn_retry)
+
+        self.failure_right_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.failure_buttons_layout.addItem(self.failure_right_spacer)
 
 
-        self.gridLayout.addWidget(self.central_frame, 0, 0, 1, 1)
+        self.failure_layout.addLayout(self.failure_buttons_layout)
 
-        MainWindow.setCentralWidget(self.centralwidget)
-        self.menu_bar = QMenuBar(MainWindow)
-        self.menu_bar.setObjectName(u"menu_bar")
-        self.menu_bar.setGeometry(QRect(0, 0, 616, 33))
-        self.menu_help = QMenu(self.menu_bar)
-        self.menu_help.setObjectName(u"menu_help")
-        self.menu_file = QMenu(self.menu_bar)
-        self.menu_file.setObjectName(u"menu_file")
-        MainWindow.setMenuBar(self.menu_bar)
-        self.status_bar = QStatusBar(MainWindow)
-        self.status_bar.setObjectName(u"status_bar")
-        font2 = QFont()
-        font2.setFamilies([u"Inter"])
-        font2.setPointSize(11)
-        self.status_bar.setFont(font2)
-        MainWindow.setStatusBar(self.status_bar)
+        self.failure_bottom_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
-        self.menu_bar.addAction(self.menu_file.menuAction())
-        self.menu_bar.addAction(self.menu_help.menuAction())
-        self.menu_help.addAction(self.action_about)
-        self.menu_help.addAction(self.action_about_qt)
-        self.menu_file.addAction(self.action_settings)
-        self.menu_file.addAction(self.action_restart)
-        self.menu_file.addAction(self.action_exit)
+        self.failure_layout.addItem(self.failure_bottom_spacer)
+
+        self.page_stack.addWidget(self.failure_card)
+
+        self.content_layout.addWidget(self.page_stack)
+
+
+        self.main_layout.addWidget(self.content_card)
+
+        MainWindow.setCentralWidget(self.central_widget)
 
         self.retranslateUi(MainWindow)
 
-        self.tab_widget.setCurrentIndex(0)
+        self.page_stack.setCurrentIndex(0)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
     # setupUi
 
     def retranslateUi(self, MainWindow):
-        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"GUIDownloader", None))
-        self.action_about.setText(QCoreApplication.translate("MainWindow", u"Acerca de GUIDownloader", None))
-        self.action_about_qt.setText(QCoreApplication.translate("MainWindow", u"Acerca de Qt", None))
-        self.action_settings.setText(QCoreApplication.translate("MainWindow", u"Configuraci\u00f3n", None))
-        self.action_restart.setText(QCoreApplication.translate("MainWindow", u"Reiniciar", None))
-#if QT_CONFIG(shortcut)
-        self.action_restart.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+R", None))
-#endif // QT_CONFIG(shortcut)
-        self.action_exit.setText(QCoreApplication.translate("MainWindow", u"Salir", None))
-        self.lbl_app_name.setText(QCoreApplication.translate("MainWindow", u"GUIDownloader", None))
-        self.lbl_app_description.setText(QCoreApplication.translate("MainWindow", u"Introduce una URL para empezar la descarga.", None))
 #if QT_CONFIG(tooltip)
-        self.url_input.setToolTip(QCoreApplication.translate("MainWindow", u"Introduce una URL de YouTube", None))
+        self.btn_settings.setToolTip(QCoreApplication.translate("MainWindow", u"Settings (Ctrl+,)", None))
 #endif // QT_CONFIG(tooltip)
-        self.url_input.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Introduce una URL de YouTube...", None))
-        self.lbl_video_quality.setText(QCoreApplication.translate("MainWindow", u"Calidad:", None))
+        self.btn_settings.setText(QCoreApplication.translate("MainWindow", u"Settings", None))
+        self.btn_about.setText(QCoreApplication.translate("MainWindow", u"About", None))
+#if QT_CONFIG(accessibility)
+        self.url_input.setAccessibleName(QCoreApplication.translate("MainWindow", u"YouTube link", None))
+#endif // QT_CONFIG(accessibility)
+        self.url_input.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Paste a YouTube link\u2026", None))
 #if QT_CONFIG(tooltip)
-        self.combo_video_quality.setToolTip(QCoreApplication.translate("MainWindow", u"Pista de v\u00eddeo disponible en YouTube", None))
+        self.btn_paste.setToolTip(QCoreApplication.translate("MainWindow", u"Paste the link from the clipboard and look up its formats", None))
 #endif // QT_CONFIG(tooltip)
-        self.combo_video_quality.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No hay formatos disponibles", None))
-        self.lbl_video_format.setText(QCoreApplication.translate("MainWindow", u"Formato:", None))
-#if QT_CONFIG(tooltip)
-        self.combo_video_format.setToolTip(QCoreApplication.translate("MainWindow", u"Contenedor del archivo final", None))
-#endif // QT_CONFIG(tooltip)
-        self.combo_video_format.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No hay formatos disponibles", None))
-        self.tab_widget.setTabText(self.tab_widget.indexOf(self.video_tab), QCoreApplication.translate("MainWindow", u"V\u00eddeo", None))
-        self.lbl_audio_quality.setText(QCoreApplication.translate("MainWindow", u"Calidad:", None))
-#if QT_CONFIG(tooltip)
-        self.combo_audio_quality.setToolTip(QCoreApplication.translate("MainWindow", u"Pista de audio disponible en YouTube", None))
-#endif // QT_CONFIG(tooltip)
-        self.combo_audio_quality.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No hay formatos disponibles", None))
-        self.lbl_audio_format.setText(QCoreApplication.translate("MainWindow", u"Formato:", None))
-#if QT_CONFIG(tooltip)
-        self.combo_audio_format.setToolTip(QCoreApplication.translate("MainWindow", u"Formato del archivo de audio final", None))
-#endif // QT_CONFIG(tooltip)
-        self.combo_audio_format.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No hay formatos disponibles", None))
-        self.tab_widget.setTabText(self.tab_widget.indexOf(self.audio_tab), QCoreApplication.translate("MainWindow", u"Audio", None))
-#if QT_CONFIG(tooltip)
-        self.download_button.setToolTip(QCoreApplication.translate("MainWindow", u"Descargar enlace de YouTube", None))
-#endif // QT_CONFIG(tooltip)
-        self.download_button.setText(QCoreApplication.translate("MainWindow", u"Descargar", None))
-        self.menu_help.setTitle(QCoreApplication.translate("MainWindow", u"Ayuda", None))
-        self.menu_file.setTitle(QCoreApplication.translate("MainWindow", u"Archivo", None))
+        self.btn_paste.setText(QCoreApplication.translate("MainWindow", u"Paste", None))
+        self.lbl_url_error.setText(QCoreApplication.translate("MainWindow", u"This is not a YouTube link.", None))
+        self.lbl_empty_title.setText(QCoreApplication.translate("MainWindow", u"Paste a link to get started", None))
+        self.lbl_empty_text.setText(QCoreApplication.translate("MainWindow", u"You can also drag a YouTube link here. The available formats will appear automatically.", None))
+        self.lbl_loading.setText(QCoreApplication.translate("MainWindow", u"Looking up the available formats\u2026", None))
+        self.lbl_failure_title.setText(QCoreApplication.translate("MainWindow", u"The video could not be loaded", None))
+        self.btn_failure_settings.setText(QCoreApplication.translate("MainWindow", u"Open settings", None))
+        self.btn_retry.setText(QCoreApplication.translate("MainWindow", u"Try again", None))
+        pass
     # retranslateUi
 

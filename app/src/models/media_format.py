@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from PySide6.QtCore import QCoreApplication
+
 from src.utils.formatting import format_bytes, friendly_codec_name
 
 H264_CODEC_FAMILIES = ("avc1", "avc3")
@@ -29,7 +31,7 @@ class VideoFormat:
         if self.filesize:
             parts.append(format_bytes(self.filesize))
         if self.has_audio:
-            parts.append("con audio")
+            parts.append(QCoreApplication.translate("VideoFormat", "with audio"))
         return SEPARATOR.join(parts)
 
     @property

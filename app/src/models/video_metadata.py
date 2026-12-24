@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from src.models.media_format import AudioFormat, VideoFormat
 from src.utils.formatting import format_duration
 
+SEPARATOR = " · "
+
 
 @dataclass(frozen=True)
 class VideoMetadata:
@@ -10,6 +12,7 @@ class VideoMetadata:
     title: str
     channel: str
     duration: int
+    thumbnail_url: str
     video_formats: tuple[VideoFormat, ...]
     audio_formats: tuple[AudioFormat, ...]
 
@@ -18,8 +21,8 @@ class VideoMetadata:
         return bool(self.video_formats or self.audio_formats)
 
     @property
-    def summary(self) -> str:
+    def details(self) -> str:
         details = [self.channel] if self.channel else []
         if self.duration:
             details.append(format_duration(self.duration))
-        return f"{self.title}\n{' · '.join(details)}"
+        return SEPARATOR.join(details)

@@ -1,48 +1,47 @@
-import sys
-from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QProcess, QSignalBlocker, QUrl
-from PySide6.QtGui import QCloseEvent, QDesktopServices
-from PySide6.QtWidgets import QApplication, QComboBox, QMainWindow, QMessageBox
+from PySide6.QtCore import QEvent, QMimeData, QObject, QTimer
+from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent
+from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 
-from src.models.download_request import (
-    AudioDownloadRequest,
-    AudioOutput,
-    DownloadRequest,
-    VideoDownloadRequest,
-)
+from src.models.download_request import DownloadRequest
+from src.models.failure import Failure, FailureKind
 from src.models.video_metadata import VideoMetadata
 from src.services.ffmpeg_locator import locate_ffmpeg
 from src.services.ydl_options import base_options
-from src.services.youtube_url import is_youtube_url
+from src.services.youtube_url import is_complete_video_url, is_youtube_url
 from src.settings.preferences import Preferences
+from src.widgets.peeking_cat import PeekingCat
 from src.windows.about_window import AboutWindow
 from src.windows.settings_window import SettingsWindow
+from src.windows.video_panel import VideoPanel
 from src.workers.download_worker import DownloadWorker
 from src.workers.metadata_worker import MetadataWorker
 from ui.MainWindow_ui import Ui_MainWindow
 
-STATUS_TIMEOUT_MS = 5000
-DOWNLOAD_LABEL = "Descargar"
-CANCEL_LABEL = "Cancelar"
-
-ComboOptions = Iterable[tuple[str, Any]]
+AUTOMATIC_LOOKUP_DELAY_MS = 400
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
-    def __init__(self) -> None:
+    def __init__(self, preferences: Preferences) -> None:
         super().__init__()
         self.setupUi(self)
-        self._preferences = Preferences()
-        self._default_description = self.lbl_app_description.text()
-        self._requested_url = ""
-        self._metadata: VideoMetadata | None = None
+        self._preferences = preferences
+        self._loaded_url = ""
+        self._failure: Failure | None = None
         self._metadata_worker: MetadataWorker | None = None
         self._download_worker: DownloadWorker | None = None
+        self._lookup_timer = QTimer(self)
+        self._lookup_timer.setSingleShot(True)
+        self._lookup_timer.setInterval(AUTOMATIC_LOOKUP_DELAY_MS)
+        self.video_panel = VideoPanel(preferences, self)
+        self.page_stack.addWidget(self.video_panel)
+        self.peeking_cat = PeekingCat(self.central_widget)
+        self.content_card.installEventFilter(self)
         self._restore_geometry()
         self._connect_signals()
+        self.url_input.setFocus()
 
     def _restore_geometry(self) -> None:
         geometry = self._preferences.window_geometry
@@ -50,234 +49,181 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.restoreGeometry(geometry)
 
     def _connect_signals(self) -> None:
-        self.url_input.editingFinished.connect(self._fetch_metadata)
-        self.combo_video_quality.currentIndexChanged.connect(self._show_video_containers)
-        for selector in (
-            self.combo_video_quality,
-            self.combo_video_format,
-            self.combo_audio_quality,
-            self.combo_audio_format,
-        ):
-            selector.currentIndexChanged.connect(self._update_download_availability)
-        self.tab_widget.currentChanged.connect(self._update_download_availability)
-        self.download_button.clicked.connect(self._toggle_download)
-        self.action_settings.triggered.connect(self._open_settings)
-        self.action_restart.triggered.connect(self._restart)
-        self.action_exit.triggered.connect(self.close)
-        self.action_about.triggered.connect(self._open_about)
-        self.action_about_qt.triggered.connect(QApplication.aboutQt)
+        self.url_input.textChanged.connect(self._on_url_changed)
+        self.url_input.returnPressed.connect(self._look_up_video)
+        self._lookup_timer.timeout.connect(self._look_up_video)
+        self.btn_paste.clicked.connect(self._paste_url)
+        self.btn_retry.clicked.connect(self._look_up_video)
+        self.btn_failure_settings.clicked.connect(self._open_settings)
+        self.btn_settings.clicked.connect(self._open_settings)
+        self.btn_about.clicked.connect(self._open_about)
+        self.video_panel.download_requested.connect(self._start_download)
+        self.video_panel.cancel_requested.connect(self._cancel_download)
+        self.video_panel.settings_requested.connect(self._open_settings)
+        self.video_panel.outcome_changed.connect(self._show_mood)
+        self.video_panel.outcome_changed.connect(lambda: QTimer.singleShot(0, self, self._grow_to_fit_content))
+        self.page_stack.currentChanged.connect(self._show_mood)
+
+    def _show_mood(self) -> None:
+        is_showing_video = self.page_stack.currentWidget() is self.video_panel
+        self.peeking_cat.set_happy(is_showing_video and self.video_panel.has_finished_download)
+
+    def _grow_to_fit_content(self) -> None:
+        needed_height = self.main_layout.totalHeightForWidth(self.width())
+        if not self.isMaximized() and needed_height > self.height():
+            self.resize(self.width(), needed_height)
+
+    def _place_peeking_cat(self) -> None:
+        free_space_center = (self.lbl_app_name.geometry().right() + self.btn_settings.geometry().left()) // 2
+        self.peeking_cat.peek_over(free_space_center, self.content_card.geometry().top())
+
+    def _on_url_changed(self, text: str) -> None:
+        self.lbl_url_error.hide()
+        self._lookup_timer.stop()
+        if not text.strip():
+            self._show_empty_page()
+        elif is_complete_video_url(text.strip()):
+            self._lookup_timer.start()
+
+    def _show_empty_page(self) -> None:
+        self._loaded_url = ""
+        self.page_stack.setCurrentWidget(self.empty_card)
+
+    def _paste_url(self) -> None:
+        self._look_up_url(QApplication.clipboard().text())
+
+    def _look_up_url(self, url: str) -> None:
+        self.url_input.setText(url.strip())
+        self._look_up_video()
+
+    def _look_up_video(self) -> None:
+        self._lookup_timer.stop()
+        url = self.url_input.text().strip()
+        if self._is_busy() or not url or url == self._loaded_url:
+            return
+        if not is_youtube_url(url):
+            self.lbl_url_error.show()
+            return
+        worker = MetadataWorker(url, self._ydl_options())
+        worker.metadata_ready.connect(self._show_metadata)
+        worker.failed.connect(self._show_lookup_failure)
+        worker.finished.connect(lambda: self._set_url_editable(True))
+        self._metadata_worker = worker
+        self._loaded_url = url
+        self._set_url_editable(False)
+        self.page_stack.setCurrentWidget(self.loading_card)
+        worker.start()
 
     def _ydl_options(self) -> dict[str, Any]:
         return base_options(locate_ffmpeg(self._preferences.ffmpeg_location), self._preferences.session_browser)
 
-    def _fetch_metadata(self) -> None:
-        url = self.url_input.text().strip()
-        if not url or url == self._requested_url or self._is_busy():
-            return
-        if not is_youtube_url(url):
-            self.status_bar.showMessage("Introduce una URL de YouTube válida.", STATUS_TIMEOUT_MS)
-            return
-        self._requested_url = url
-        self._clear_metadata()
-        worker = MetadataWorker(url, self._ydl_options())
-        worker.metadata_ready.connect(self._show_metadata)
-        worker.failed.connect(self._show_metadata_error)
-        worker.finished.connect(self._on_metadata_worker_finished)
-        self._metadata_worker = worker
-        self.url_input.setEnabled(False)
-        self.status_bar.showMessage("Obteniendo formatos disponibles…")
-        worker.start()
+    def _set_url_editable(self, editable: bool) -> None:
+        self.url_input.setEnabled(editable)
+        self.btn_paste.setEnabled(editable)
 
     def _show_metadata(self, metadata: VideoMetadata) -> None:
         if not metadata.has_formats:
-            self._show_metadata_error("No se han encontrado formatos descargables para esta URL.")
+            self._show_lookup_failure(Failure(FailureKind.NO_FORMATS))
             return
-        self._metadata = metadata
-        self.lbl_app_description.setText(metadata.summary)
-        self._fill_combo(self.combo_video_quality, ((video.label, video) for video in metadata.video_formats))
-        self._fill_combo(self.combo_audio_quality, ((audio.label, audio) for audio in metadata.audio_formats))
-        self._fill_combo(self.combo_audio_format, ((output.label, output) for output in AudioOutput))
+        self.video_panel.show_metadata(metadata)
+        self.page_stack.setCurrentWidget(self.video_panel)
 
-    def _show_metadata_error(self, message: str) -> None:
-        QMessageBox.warning(self, "No se pudo obtener el vídeo", message)
+    def _show_lookup_failure(self, failure: Failure) -> None:
+        self._loaded_url = ""
+        self._failure = failure
+        self._render_failure()
+        self.page_stack.setCurrentWidget(self.failure_card)
 
-    def _on_metadata_worker_finished(self) -> None:
-        self.url_input.setEnabled(True)
-        if self._metadata is None:
-            self._requested_url = ""
-            self.status_bar.clearMessage()
-            return
-        self.status_bar.showMessage(
-            f"{len(self._metadata.video_formats)} formatos de vídeo y "
-            f"{len(self._metadata.audio_formats)} de audio disponibles.",
-            STATUS_TIMEOUT_MS,
-        )
+    def _render_failure(self) -> None:
+        if self._failure is not None:
+            self.lbl_failure_text.setText(self._failure.message)
+            self.btn_failure_settings.setVisible(self._failure.is_fixable_in_settings)
 
-    def _clear_metadata(self) -> None:
-        self._metadata = None
-        self.lbl_app_description.setText(self._default_description)
-        for selector in (
-            self.combo_video_quality,
-            self.combo_video_format,
-            self.combo_audio_quality,
-            self.combo_audio_format,
-        ):
-            self._fill_combo(selector, ())
-
-    def _show_video_containers(self) -> None:
-        video_format = self.combo_video_quality.currentData()
-        containers = video_format.compatible_containers if video_format else ()
-        self._fill_combo(self.combo_video_format, ((container.upper(), container) for container in containers))
-
-    @staticmethod
-    def _fill_combo(combo: QComboBox, options: ComboOptions) -> None:
-        with QSignalBlocker(combo):
-            combo.clear()
-            for label, value in options:
-                combo.addItem(label, value)
-            combo.setCurrentIndex(0 if combo.count() else -1)
-        combo.setEnabled(combo.count() > 0)
-        combo.currentIndexChanged.emit(combo.currentIndex())
-
-    def _update_download_availability(self) -> None:
-        if not self._is_downloading():
-            self.download_button.setEnabled(self._selected_request() is not None)
-
-    def _selected_request(self) -> DownloadRequest | None:
-        if self._metadata is None:
-            return None
-        if self.tab_widget.currentWidget() is self.audio_tab:
-            return self._selected_audio_request(self._metadata)
-        return self._selected_video_request(self._metadata)
-
-    def _selected_video_request(self, metadata: VideoMetadata) -> VideoDownloadRequest | None:
-        video_format = self.combo_video_quality.currentData()
-        container = self.combo_video_format.currentData()
-        if video_format is None or container is None:
-            return None
-        return VideoDownloadRequest(metadata.url, self._preferences.download_directory, video_format, container)
-
-    def _selected_audio_request(self, metadata: VideoMetadata) -> AudioDownloadRequest | None:
-        audio_format = self.combo_audio_quality.currentData()
-        output = self.combo_audio_format.currentData()
-        if audio_format is None or output is None:
-            return None
-        return AudioDownloadRequest(metadata.url, self._preferences.download_directory, audio_format, output)
-
-    def _toggle_download(self) -> None:
-        if self._is_downloading():
-            self._cancel_download()
-        else:
-            self._start_download()
-
-    def _start_download(self) -> None:
-        request = self._selected_request()
-        if request is None:
+    def _start_download(self, request: DownloadRequest) -> None:
+        if self._is_busy():
             return
         ffmpeg_location = locate_ffmpeg(self._preferences.ffmpeg_location)
         if request.requires_ffmpeg and ffmpeg_location is None:
-            QMessageBox.warning(
-                self,
-                "FFmpeg no encontrado",
-                "Este formato necesita FFmpeg. Indica su carpeta en Archivo > Configuración.",
-            )
+            self.video_panel.show_failure(Failure(FailureKind.MISSING_FFMPEG))
             return
         worker = DownloadWorker(request, base_options(ffmpeg_location, self._preferences.session_browser))
-        worker.progress_changed.connect(self.progress_bar.setValue)
-        worker.status_changed.connect(self.status_bar.showMessage)
-        worker.cancellable_changed.connect(self.download_button.setEnabled)
+        worker.progress_changed.connect(self.video_panel.show_progress)
+        worker.cancellable_changed.connect(self.video_panel.set_cancellable)
         worker.completed.connect(self._show_download_completed)
-        worker.failed.connect(self._show_download_error)
-        worker.cancelled.connect(self._show_download_cancelled)
-        worker.finished.connect(self._on_download_worker_finished)
+        worker.failed.connect(self.video_panel.show_failure)
+        worker.cancelled.connect(self.video_panel.finish_progress)
+        worker.finished.connect(lambda: self._set_url_editable(True))
         self._download_worker = worker
-        self._set_downloading(True)
+        self._set_url_editable(False)
+        self.video_panel.start_progress()
         worker.start()
 
     def _cancel_download(self) -> None:
-        if self._download_worker is None:
-            return
-        self._download_worker.request_cancel()
-        self.download_button.setEnabled(False)
-        self.status_bar.showMessage("Cancelando descarga…")
-
-    def _set_downloading(self, downloading: bool) -> None:
-        self.url_input.setEnabled(not downloading)
-        self.tab_widget.setEnabled(not downloading)
-        self.download_button.setText(CANCEL_LABEL if downloading else DOWNLOAD_LABEL)
-        if downloading:
-            self.download_button.setEnabled(True)
-        else:
-            self._update_download_availability()
+        if self._download_worker is not None:
+            self._download_worker.request_cancel()
 
     def _show_download_completed(self, filepath: str) -> None:
-        downloaded_file = Path(filepath)
-        self.status_bar.showMessage("Descarga completada.", STATUS_TIMEOUT_MS)
-        dialog = QMessageBox(
-            QMessageBox.Icon.Information,
-            "Descarga completada",
-            f"Se ha guardado «{downloaded_file.name}».",
-            QMessageBox.StandardButton.Ok,
-            self,
-        )
-        open_folder_button = dialog.addButton("Abrir carpeta", QMessageBox.ButtonRole.ActionRole)
-        dialog.exec()
-        if dialog.clickedButton() is open_folder_button:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(downloaded_file.parent)))
+        self.video_panel.finish_progress(Path(filepath))
+        QApplication.alert(self)
 
-    def _show_download_error(self, message: str) -> None:
-        self.status_bar.clearMessage()
-        QMessageBox.critical(self, "Error en la descarga", message)
-
-    def _show_download_cancelled(self) -> None:
-        self.status_bar.showMessage("Descarga cancelada.", STATUS_TIMEOUT_MS)
-
-    def _on_download_worker_finished(self) -> None:
-        self.progress_bar.setValue(0)
-        self._set_downloading(False)
+    def _is_busy(self) -> bool:
+        is_looking_up = self._metadata_worker is not None and self._metadata_worker.isRunning()
+        return is_looking_up or self._is_downloading()
 
     def _is_downloading(self) -> bool:
         return self._download_worker is not None and self._download_worker.isRunning()
 
-    def _is_busy(self) -> bool:
-        is_fetching = self._metadata_worker is not None and self._metadata_worker.isRunning()
-        return is_fetching or self._is_downloading()
-
     def _open_settings(self) -> None:
         SettingsWindow(self._preferences, self).exec()
+        self.video_panel.show_destination()
 
     def _open_about(self) -> None:
         AboutWindow(self).exec()
 
-    def _restart(self) -> None:
-        if self.close():
-            QProcess.startDetached(sys.executable, self._relaunch_arguments())
-
-    @staticmethod
-    def _relaunch_arguments() -> list[str]:
-        if getattr(sys, "frozen", False):
-            return sys.argv[1:]
-        return [str(Path(sys.argv[0]).resolve()), *sys.argv[1:]]
-
     def _confirm_exit_during_download(self) -> bool:
         answer = QMessageBox.question(
             self,
-            "Descarga en curso",
-            "Hay una descarga en curso. ¿Quieres cancelarla y salir?",
+            self.tr("Download in progress"),
+            self.tr("There is a download in progress. Do you want to cancel it and exit?"),
         )
         return answer == QMessageBox.StandardButton.Yes
 
     def _stop_workers(self) -> None:
-        if self._download_worker is not None:
-            self._download_worker.request_cancel()
-            self._download_worker.wait()
-        if self._metadata_worker is not None:
-            self._metadata_worker.wait()
+        self._cancel_download()
+        for worker in (self._download_worker, self._metadata_worker):
+            if worker is not None:
+                worker.wait()
+
+    @staticmethod
+    def _dropped_url(mime_data: QMimeData) -> str:
+        url = mime_data.urls()[0].toString() if mime_data.hasUrls() else mime_data.text().strip()
+        return url if is_youtube_url(url) else ""
+
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        if self._dropped_url(event.mimeData()) and not self._is_busy():
+            event.acceptProposedAction()
+
+    def dropEvent(self, event: QDropEvent) -> None:
+        self._look_up_url(self._dropped_url(event.mimeData()))
+        event.acceptProposedAction()
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if watched is self.content_card and event.type() in (QEvent.Type.Move, QEvent.Type.Resize):
+            self._place_peeking_cat()
+        return super().eventFilter(watched, event)
+
+    def changeEvent(self, event: QEvent) -> None:
+        if event.type() == QEvent.Type.LanguageChange:
+            self.retranslateUi(self)
+            self._render_failure()
+            QTimer.singleShot(0, self, self._place_peeking_cat)
+        super().changeEvent(event)
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self._is_downloading() and not self._confirm_exit_during_download():
             event.ignore()
             return
-        self._stop_workers()
         self._preferences.window_geometry = self.saveGeometry()
+        self.hide()
+        self._stop_workers()
         event.accept()

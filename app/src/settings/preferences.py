@@ -3,10 +3,14 @@ from pathlib import Path
 from PySide6.QtCore import QByteArray, QSettings
 
 from constants import APP_NAME, DEFAULT_DOWNLOAD_DIRECTORY
+from src.models.language import Language
 from src.models.session_browser import SessionBrowser
+from src.models.theme import Theme
 
 DOWNLOAD_DIRECTORY_KEY = "download_path"
 FFMPEG_LOCATION_KEY = "ffmpeg_path"
+LANGUAGE_KEY = "language"
+THEME_KEY = "theme"
 SESSION_BROWSER_KEY = "session_browser"
 WINDOW_GEOMETRY_KEY = "window/geometry"
 
@@ -31,6 +35,22 @@ class Preferences:
     @ffmpeg_location.setter
     def ffmpeg_location(self, location: str) -> None:
         self._settings.setValue(FFMPEG_LOCATION_KEY, location.strip())
+
+    @property
+    def language(self) -> Language:
+        return Language.from_code(str(self._settings.value(LANGUAGE_KEY, "") or ""))
+
+    @language.setter
+    def language(self, language: Language) -> None:
+        self._settings.setValue(LANGUAGE_KEY, language.code)
+
+    @property
+    def theme(self) -> Theme:
+        return Theme.from_identifier(str(self._settings.value(THEME_KEY, "") or ""))
+
+    @theme.setter
+    def theme(self, theme: Theme) -> None:
+        self._settings.setValue(THEME_KEY, theme.identifier)
 
     @property
     def session_browser(self) -> SessionBrowser:
