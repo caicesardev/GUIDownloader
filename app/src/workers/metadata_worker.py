@@ -4,8 +4,8 @@ import yt_dlp
 from PySide6.QtCore import QThread, Signal
 from yt_dlp.utils import YoutubeDLError
 
+from src.services.error_messages import describe_error
 from src.services.format_parser import parse_metadata
-from src.services.ydl_options import describe_error
 
 
 class MetadataWorker(QThread):

@@ -15,16 +15,17 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout,
-    QGroupBox, QLabel, QLineEdit, QSizePolicy,
-    QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QFormLayout,
+    QFrame, QGridLayout, QGroupBox, QLabel,
+    QLineEdit, QSizePolicy, QToolButton, QVBoxLayout,
+    QWidget)
 import images_rc
 
 class Ui_Settings(object):
     def setupUi(self, Settings):
         if not Settings.objectName():
             Settings.setObjectName(u"Settings")
-        Settings.resize(500, 213)
+        Settings.resize(500, 380)
         font = QFont()
         font.setFamilies([u"Inter"])
         font.setPointSize(11)
@@ -130,6 +131,34 @@ class Ui_Settings(object):
 
         self.verticalLayout_2.addWidget(self.group_box_settings)
 
+        self.group_box_session = QGroupBox(self.central_frame)
+        self.group_box_session.setObjectName(u"group_box_session")
+        self.group_box_session.setFont(font)
+        self.group_box_session.setFlat(True)
+        self.session_form_layout = QFormLayout(self.group_box_session)
+        self.session_form_layout.setObjectName(u"session_form_layout")
+        self.session_form_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        self.lbl_session_browser = QLabel(self.group_box_session)
+        self.lbl_session_browser.setObjectName(u"lbl_session_browser")
+
+        self.session_form_layout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.lbl_session_browser)
+
+        self.combo_session_browser = QComboBox(self.group_box_session)
+        self.combo_session_browser.setObjectName(u"combo_session_browser")
+        self.combo_session_browser.setMinimumSize(QSize(0, 35))
+        self.combo_session_browser.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.session_form_layout.setWidget(0, QFormLayout.ItemRole.FieldRole, self.combo_session_browser)
+
+        self.lbl_session_warning = QLabel(self.group_box_session)
+        self.lbl_session_warning.setObjectName(u"lbl_session_warning")
+        self.lbl_session_warning.setWordWrap(True)
+
+        self.session_form_layout.setWidget(1, QFormLayout.ItemRole.SpanningRole, self.lbl_session_warning)
+
+
+        self.verticalLayout_2.addWidget(self.group_box_session)
+
 
         self.verticalLayout.addWidget(self.central_frame)
 
@@ -156,5 +185,11 @@ class Ui_Settings(object):
         self.ffmpeg_path_edit.setPlaceholderText(QCoreApplication.translate("Settings", u"Autom\u00e1tico (FFmpeg incluido)", None))
         self.path_edit.setPlaceholderText(QCoreApplication.translate("Settings", u"Ruta de descarga...", None))
         self.open_ffmpeg_path.setText(QCoreApplication.translate("Settings", u"...", None))
+        self.group_box_session.setTitle(QCoreApplication.translate("Settings", u"Sesi\u00f3n de YouTube", None))
+        self.lbl_session_browser.setText(QCoreApplication.translate("Settings", u"Navegador:", None))
+#if QT_CONFIG(tooltip)
+        self.combo_session_browser.setToolTip(QCoreApplication.translate("Settings", u"Navegador en el que has iniciado sesi\u00f3n en YouTube", None))
+#endif // QT_CONFIG(tooltip)
+        self.lbl_session_warning.setText(QCoreApplication.translate("Settings", u"Act\u00edvalo solo si YouTube te pide confirmar que no eres un bot. La aplicaci\u00f3n leer\u00e1 las cookies de ese navegador para usar tu sesi\u00f3n, y YouTube podr\u00eda restringir tu cuenta.", None))
     # retranslateUi
 

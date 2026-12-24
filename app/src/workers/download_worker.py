@@ -6,7 +6,7 @@ from PySide6.QtCore import QThread, Signal
 from yt_dlp.utils import DownloadCancelled, YoutubeDLError
 
 from src.models.download_request import DownloadRequest
-from src.services.ydl_options import describe_error
+from src.services.error_messages import describe_error
 from src.utils.formatting import format_bytes, format_duration
 
 OUTPUT_TEMPLATE = "%(title)s.%(ext)s"
