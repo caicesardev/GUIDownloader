@@ -68,7 +68,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.action_about_qt.triggered.connect(QApplication.aboutQt)
 
     def _ydl_options(self) -> dict[str, Any]:
-        return base_options(locate_ffmpeg(self._preferences.ffmpeg_location))
+        return base_options(locate_ffmpeg(self._preferences.ffmpeg_location), self._preferences.session_browser)
 
     def _fetch_metadata(self) -> None:
         url = self.url_input.text().strip()
@@ -182,7 +182,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 "Este formato necesita FFmpeg. Indica su carpeta en Archivo > Configuración.",
             )
             return
-        worker = DownloadWorker(request, base_options(ffmpeg_location))
+        worker = DownloadWorker(request, base_options(ffmpeg_location, self._preferences.session_browser))
         worker.progress_changed.connect(self.progress_bar.setValue)
         worker.status_changed.connect(self.status_bar.showMessage)
         worker.cancellable_changed.connect(self.download_button.setEnabled)

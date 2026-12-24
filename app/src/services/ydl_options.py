@@ -1,12 +1,11 @@
 from typing import Any
 
-from yt_dlp.utils import YoutubeDLError
+from src.models.session_browser import SessionBrowser
 
 SUPPORTED_JS_RUNTIMES = ("deno", "node", "bun")
-ERROR_PREFIX = "ERROR: "
 
 
-def base_options(ffmpeg_location: str | None) -> dict[str, Any]:
+def base_options(ffmpeg_location: str | None, session_browser: SessionBrowser) -> dict[str, Any]:
     options: dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
@@ -17,8 +16,6 @@ def base_options(ffmpeg_location: str | None) -> dict[str, Any]:
     }
     if ffmpeg_location:
         options["ffmpeg_location"] = ffmpeg_location
+    if session_browser is not SessionBrowser.NONE:
+        options["cookiesfrombrowser"] = (session_browser.identifier,)
     return options
-
-
-def describe_error(error: YoutubeDLError) -> str:
-    return str(error).removeprefix(ERROR_PREFIX).strip()
