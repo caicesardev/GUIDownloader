@@ -3,6 +3,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Protocol
 
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
+
 from src.models.media_format import AudioFormat, VideoFormat
 
 PREFERRED_AUDIO_EXTENSION_BY_CONTAINER = {"mp4": "m4a", "webm": "webm"}
@@ -13,13 +15,17 @@ class AudioOutput(Enum):
     MP3 = ("mp3", "MP3")
     M4A = ("m4a", "M4A (AAC)")
     OPUS = ("opus", "Opus")
-    FLAC = ("flac", "FLAC (sin pérdida)")
-    WAV = ("wav", "WAV (sin pérdida)")
-    ORIGINAL = (None, "Original (sin conversión)")
+    FLAC = ("flac", QT_TRANSLATE_NOOP("AudioOutput", "FLAC (lossless)"))
+    WAV = ("wav", QT_TRANSLATE_NOOP("AudioOutput", "WAV (lossless)"))
+    ORIGINAL = (None, QT_TRANSLATE_NOOP("AudioOutput", "Original (no conversion)"))
 
-    def __init__(self, codec: str | None, label: str) -> None:
+    def __init__(self, codec: str | None, source_label: str) -> None:
         self.codec = codec
-        self.label = label
+        self._source_label = source_label
+
+    @property
+    def label(self) -> str:
+        return QCoreApplication.translate("AudioOutput", self._source_label)
 
     @property
     def requires_conversion(self) -> bool:

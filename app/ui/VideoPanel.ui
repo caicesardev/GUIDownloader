@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>VideoPanel</class>
+ <widget class="QWidget" name="VideoPanel">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>672</width><height>500</height></rect>
+  </property>
+  <layout class="QVBoxLayout" name="panel_layout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QFrame" name="video_card">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Maximum"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy>
+     </property>
+     <layout class="QHBoxLayout" name="card_layout">
+      <property name="spacing"><number>16</number></property>
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item>
+       <widget class="QLabel" name="lbl_thumbnail">
+        <property name="minimumSize"><size><width>182</width><height>105</height></size></property>
+        <property name="maximumSize"><size><width>182</width><height>105</height></size></property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="details_layout">
+        <property name="spacing"><number>6</number></property>
+        <item>
+         <widget class="QLabel" name="lbl_title">
+          <property name="textFormat"><enum>Qt::TextFormat::PlainText</enum></property>
+          <property name="wordWrap"><bool>true</bool></property>
+          <property name="textInteractionFlags"><set>Qt::TextInteractionFlag::TextSelectableByMouse</set></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="lbl_details">
+          <property name="textFormat"><enum>Qt::TextFormat::PlainText</enum></property>
+          <property name="muted" stdset="0"><bool>true</bool></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="details_spacer">
+          <property name="orientation"><enum>Qt::Orientation::Vertical</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QWidget" name="options_panel">
+     <layout class="QVBoxLayout" name="options_panel_layout">
+      <property name="spacing"><number>10</number></property>
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item>
+       <widget class="QTabWidget" name="tab_widget">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy>
+        </property>
+        <property name="currentIndex"><number>0</number></property>
+          <widget class="QWidget" name="video_tab">
+           <attribute name="title"><string>Video</string></attribute>
+           <layout class="QHBoxLayout" name="video_options_layout" stretch="0,1,0,0">
+            <property name="spacing"><number>10</number></property>
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>10</number></property>
+            <property name="rightMargin"><number>4</number></property>
+            <property name="bottomMargin"><number>2</number></property>
+            <item>
+              <widget class="QLabel" name="lbl_video_quality">
+               <property name="text"><string>Quality</string></property>
+               <property name="buddy"><cstring>combo_video_quality</cstring></property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QComboBox" name="combo_video_quality">
+               <property name="enabled"><bool>false</bool></property>
+               <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+               <property name="toolTip"><string>Video stream available on YouTube</string></property>
+               <property name="placeholderText"><string>No formats available</string></property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QLabel" name="lbl_video_format">
+               <property name="text"><string>Save as</string></property>
+               <property name="buddy"><cstring>combo_video_format</cstring></property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QComboBox" name="combo_video_format">
+               <property name="enabled"><bool>false</bool></property>
+               <property name="minimumSize"><size><width>110</width><height>34</height></size></property>
+               <property name="maximumSize"><size><width>110</width><height>16777215</height></size></property>
+               <property name="toolTip"><string>Container of the final file</string></property>
+              </widget>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="audio_tab">
+           <attribute name="title"><string>Audio</string></attribute>
+           <layout class="QHBoxLayout" name="audio_options_layout" stretch="0,1,0,0">
+            <property name="spacing"><number>10</number></property>
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>10</number></property>
+            <property name="rightMargin"><number>4</number></property>
+            <property name="bottomMargin"><number>2</number></property>
+            <item>
+              <widget class="QLabel" name="lbl_audio_quality">
+               <property name="text"><string>Quality</string></property>
+               <property name="buddy"><cstring>combo_audio_quality</cstring></property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QComboBox" name="combo_audio_quality">
+               <property name="enabled"><bool>false</bool></property>
+               <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+               <property name="toolTip"><string>Audio stream available on YouTube</string></property>
+               <property name="placeholderText"><string>No formats available</string></property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QLabel" name="lbl_audio_format">
+               <property name="text"><string>Save as</string></property>
+               <property name="buddy"><cstring>combo_audio_format</cstring></property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QComboBox" name="combo_audio_format">
+               <property name="enabled"><bool>false</bool></property>
+               <property name="minimumSize"><size><width>170</width><height>34</height></size></property>
+               <property name="maximumSize"><size><width>170</width><height>16777215</height></size></property>
+               <property name="toolTip"><string>Format of the final audio file</string></property>
+              </widget>
+            </item>
+           </layout>
+          </widget>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="destination_layout">
+        <property name="spacing"><number>8</number></property>
+        <item>
+         <widget class="QLabel" name="lbl_destination">
+          <property name="text"><string>Folder</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="destination_edit">
+          <property name="minimumSize"><size><width>0</width><height>38</height></size></property>
+          <property name="accessibleName"><string>Download folder</string></property>
+          <property name="readOnly"><bool>true</bool></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="HardShadowButton" name="btn_change_destination">
+          <property name="minimumSize"><size><width>90</width><height>38</height></size></property>
+          <property name="text"><string>Change…</string></property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <spacer name="panel_spacer">
+     <property name="orientation"><enum>Qt::Orientation::Vertical</enum></property>
+     <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+    </spacer>
+   </item>
+   <item>
+    <widget class="QFrame" name="outcome_frame">
+     <layout class="QHBoxLayout" name="outcome_layout">
+      <property name="spacing"><number>8</number></property>
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>10</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item>
+       <widget class="SvgPicture" name="picture_outcome">
+        <property name="minimumSize"><size><width>56</width><height>50</height></size></property>
+        <property name="maximumSize"><size><width>56</width><height>50</height></size></property>
+        <property name="source" stdset="0"><string notr="true">:/res/images/cats/done.svg</string></property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="outcome_texts_layout">
+        <property name="spacing"><number>2</number></property>
+        <item>
+         <widget class="QLabel" name="lbl_outcome_title"/>
+        </item>
+        <item>
+         <widget class="QLabel" name="lbl_outcome_text">
+          <property name="textFormat"><enum>Qt::TextFormat::PlainText</enum></property>
+          <property name="wordWrap"><bool>true</bool></property>
+          <property name="textInteractionFlags"><set>Qt::TextInteractionFlag::TextSelectableByMouse</set></property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="HardShadowButton" name="btn_open_file">
+        <property name="sizePolicy"><sizepolicy hsizetype="Maximum" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        <property name="text"><string>Open file</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="HardShadowButton" name="btn_open_folder">
+        <property name="sizePolicy"><sizepolicy hsizetype="Maximum" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        <property name="text"><string>Open folder</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="HardShadowButton" name="btn_outcome_settings">
+        <property name="sizePolicy"><sizepolicy hsizetype="Maximum" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        <property name="text"><string>Open settings</string></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QWidget" name="progress_panel">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>1</verstretch></sizepolicy>
+     </property>
+     <layout class="QVBoxLayout" name="progress_panel_layout">
+      <property name="spacing"><number>10</number></property>
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item>
+       <spacer name="spacer_above_progress">
+        <property name="orientation"><enum>Qt::Orientation::Vertical</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="lbl_progress">
+        <property name="alignment"><set>Qt::AlignmentFlag::AlignCenter</set></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="CatProgressBar" name="progress_bar">
+        <property name="value"><number>0</number></property>
+        <property name="textVisible"><bool>false</bool></property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacer_below_progress">
+        <property name="orientation"><enum>Qt::Orientation::Vertical</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+       </spacer>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="HardShadowButton" name="btn_download">
+     <property name="enabled"><bool>false</bool></property>
+     <property name="minimumSize"><size><width>0</width><height>58</height></size></property>
+     <property name="text"><string notr="true"/></property>
+     <property name="primary" stdset="0"><bool>true</bool></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>SvgPicture</class>
+   <extends>QWidget</extends>
+   <header>src.widgets.svg_picture</header>
+  </customwidget>
+  <customwidget>
+   <class>CatProgressBar</class>
+   <extends>QProgressBar</extends>
+   <header>src.widgets.cat_progress_bar</header>
+  </customwidget>
+  <customwidget>
+   <class>HardShadowButton</class>
+   <extends>QPushButton</extends>
+   <header>src.widgets.hard_shadow</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

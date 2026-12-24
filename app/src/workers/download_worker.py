@@ -5,24 +5,22 @@ import yt_dlp
 from PySide6.QtCore import QThread, Signal
 from yt_dlp.utils import DownloadCancelled, YoutubeDLError
 
+from src.models.download_progress import DownloadProgress, DownloadStage
 from src.models.download_request import DownloadRequest
-from src.services.error_messages import describe_error
-from src.utils.formatting import format_bytes, format_duration
+from src.services.failure_parser import parse_failure
 
 OUTPUT_TEMPLATE = "%(title)s.%(ext)s"
 NO_CODEC = "none"
-POSTPROCESSOR_MESSAGES = {
-    "Merger": "Uniendo vídeo y audio…",
-    "ExtractAudio": "Convirtiendo audio…",
+STAGE_BY_POSTPROCESSOR = {
+    "Merger": DownloadStage.MERGING,
+    "ExtractAudio": DownloadStage.CONVERTING,
 }
-DEFAULT_POSTPROCESSOR_MESSAGE = "Procesando…"
 
 
 class DownloadWorker(QThread):
-    progress_changed = Signal(int)
-    status_changed = Signal(str)
+    progress_changed = Signal(object)
     completed = Signal(str)
-    failed = Signal(str)
+    failed = Signal(object)
     cancelled = Signal()
     cancellable_changed = Signal(bool)
 
@@ -45,7 +43,7 @@ class DownloadWorker(QThread):
             self.cancelled.emit()
             return
         except YoutubeDLError as error:
-            self.failed.emit(describe_error(error))
+            self.failed.emit(parse_failure(error))
             return
         self.completed.emit(self._final_filepath(info))
 
@@ -66,27 +64,24 @@ class DownloadWorker(QThread):
             return
         self._partial_files.add(Path(progress["tmpfilename"]))
         self.cancellable_changed.emit(True)
-        total_bytes = progress.get("total_bytes") or progress.get("total_bytes_estimate")
-        if total_bytes:
-            self.progress_changed.emit(int(progress["downloaded_bytes"] * 100 / total_bytes))
-        self.status_changed.emit(self._describe_progress(progress))
+        self.progress_changed.emit(self._to_download_progress(progress))
 
     def _on_postprocessing(self, progress: dict[str, Any]) -> None:
         if progress["status"] == "started":
             self.cancellable_changed.emit(False)
-            message = POSTPROCESSOR_MESSAGES.get(progress["postprocessor"], DEFAULT_POSTPROCESSOR_MESSAGE)
-            self.status_changed.emit(message)
+            stage = STAGE_BY_POSTPROCESSOR.get(progress["postprocessor"], DownloadStage.PROCESSING)
+            self.progress_changed.emit(DownloadProgress(stage))
 
     @staticmethod
-    def _describe_progress(progress: dict[str, Any]) -> str:
-        stream = progress.get("info_dict", {})
-        stream_kind = "vídeo" if stream.get("vcodec", NO_CODEC) != NO_CODEC else "audio"
-        details = [f"Descargando {stream_kind}"]
-        if speed := progress.get("speed"):
-            details.append(f"{format_bytes(speed)}/s")
-        if eta := progress.get("eta"):
-            details.append(f"quedan {format_duration(eta)}")
-        return " · ".join(details)
+    def _to_download_progress(progress: dict[str, Any]) -> DownloadProgress:
+        has_video = progress.get("info_dict", {}).get("vcodec", NO_CODEC) != NO_CODEC
+        total_bytes = progress.get("total_bytes") or progress.get("total_bytes_estimate")
+        return DownloadProgress(
+            stage=DownloadStage.VIDEO if has_video else DownloadStage.AUDIO,
+            percentage=int(progress["downloaded_bytes"] * 100 / total_bytes) if total_bytes else None,
+            bytes_per_second=progress.get("speed"),
+            remaining_seconds=progress.get("eta"),
+        )
 
     def _remove_partial_files(self) -> None:
         for partial_file in self._partial_files:

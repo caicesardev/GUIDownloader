@@ -1,0 +1,6 @@
+<RCC>
+  <qresource>
+    <file>../res/fonts/AtkinsonHyperlegibleNext-Variable.ttf</file>
+    <file>../res/fonts/BagelFatOne-Regular.ttf</file>
+  </qresource>
+</RCC>

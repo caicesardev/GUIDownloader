@@ -13,7 +13,7 @@ python -m PyInstaller `
     --clean `
     --windowed `
     --name GUIDownloader `
-    --icon (Join-Path $projectRoot "res\images\downloading.ico") `
+    --icon (Join-Path $projectRoot "res\images\logo.ico") `
     --paths $appDirectory `
     --collect-data imageio_ffmpeg `
     --distpath $distDirectory `
@@ -24,6 +24,7 @@ python -m PyInstaller `
 $denoExecutable = python -c "import deno; print(deno.find_deno_bin())"
 Copy-Item $denoExecutable $bundleDirectory
 Copy-Item (Join-Path $projectRoot "LICENSE") $bundleDirectory
+Copy-Item (Join-Path $projectRoot "res\fonts\OFL.txt") (Join-Path $bundleDirectory "FONTS-LICENSE.txt")
 
 Compress-Archive -Path $bundleDirectory -DestinationPath $archivePath -Force
 Write-Host "Build ready: $archivePath"

@@ -1,6 +1,6 @@
 import unittest
 
-from src.services.youtube_url import is_youtube_url
+from src.services.youtube_url import is_complete_video_url, is_youtube_url
 from src.utils.formatting import format_bytes, format_duration, friendly_codec_name
 
 
@@ -36,6 +36,21 @@ class YoutubeUrlTest(unittest.TestCase):
         for url in ("", "https://vimeo.com/123", "https://notyoutube.com/watch?v=x", "https://youtube.com/"):
             with self.subTest(url=url):
                 self.assertFalse(is_youtube_url(url))
+
+    def test_recognizes_links_with_a_complete_video_identifier(self) -> None:
+        for url in (
+            "https://www.youtube.com/watch?v=dP15zlyra3c&list=abc",
+            "https://www.youtube.com/watch?list=abc&v=dP15zlyra3c",
+            "https://youtu.be/dP15zlyra3c?t=5",
+            "https://www.youtube.com/shorts/dP15zlyra3c",
+        ):
+            with self.subTest(url=url):
+                self.assertTrue(is_complete_video_url(url))
+
+    def test_waits_for_incomplete_links(self) -> None:
+        for url in ("https://www.youtube.com/watch?v=dP15zly", "https://www.youtube.com/@Blender", "https://youtu.be/x"):
+            with self.subTest(url=url):
+                self.assertFalse(is_complete_video_url(url))
 
 
 if __name__ == "__main__":
