@@ -58,7 +58,7 @@ Speed, remaining time and one-click cancellation.
 </picture>
 
 **Settings**<br>
-Choose the download folder. FFmpeg works out of the box, or point to your own.
+Choose the download folder, a custom FFmpeg and, if you need it, the browser session to use.
 
 </td>
 </tr>
@@ -74,6 +74,7 @@ Choose the download folder. FFmpeg works out of the box, or point to your own.
 - Progress bar, speed and remaining time, and cancellation (partial files are cleaned up).
 - Playlist parameters in the URL are ignored: only the selected video is downloaded.
 - FFmpeg is bundled through `imageio-ffmpeg`; a custom FFmpeg folder can be set in *Archivo > Configuración*.
+- If YouTube asks to confirm you are not a bot, you can let the app use the YouTube session of your browser in *Archivo > Configuración*. It is off by default: enabling it reads that browser's cookies, and YouTube may restrict the account. Firefox works best on Windows.
 
 ## Requirements
 
