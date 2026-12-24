@@ -23,6 +23,7 @@ INFO = {
     "title": "Fox Snow Dive - Yellowstone - BBC",
     "channel": "BBC",
     "duration": 58,
+    "thumbnail": "https://i.ytimg.com/vi/dP15zlyra3c/hqdefault.jpg",
     "formats": [STORYBOARD, HLS_AUDIO, HLS_VIDEO, DRC_AUDIO, OPUS_AUDIO, AAC_AUDIO, VP9_720, PROGRESSIVE_360,
                 H264_1080],
 }
@@ -34,7 +35,8 @@ class ParseMetadataTest(unittest.TestCase):
 
     def test_reads_video_details(self) -> None:
         self.assertEqual(self.metadata.title, "Fox Snow Dive - Yellowstone - BBC")
-        self.assertEqual(self.metadata.summary, "Fox Snow Dive - Yellowstone - BBC\nBBC · 0:58")
+        self.assertEqual(self.metadata.details, "BBC · 0:58")
+        self.assertEqual(self.metadata.thumbnail_url, "https://i.ytimg.com/vi/dP15zlyra3c/hqdefault.jpg")
 
     def test_lists_direct_video_formats_from_best_to_worst(self) -> None:
         self.assertEqual([video.format_id for video in self.metadata.video_formats], ["137", "247", "18"])
@@ -44,7 +46,7 @@ class ParseMetadataTest(unittest.TestCase):
 
     def test_builds_readable_labels(self) -> None:
         self.assertEqual(self.metadata.video_formats[0].label, "1080p · 25 fps · MP4 · H.264 · 17.9 MB")
-        self.assertEqual(self.metadata.video_formats[2].label, "360p · 25 fps · MP4 · H.264 · 2.3 MB · con audio")
+        self.assertEqual(self.metadata.video_formats[2].label, "360p · 25 fps · MP4 · H.264 · 2.3 MB · with audio")
         self.assertEqual(self.metadata.audio_formats[0].label, "130 kbps · M4A · AAC · 924.1 KB")
 
     def test_hides_language_when_every_track_shares_it(self) -> None:

@@ -1,0 +1,9 @@
+<RCC>
+  <qresource>
+    <file>translations/app_de.qm</file>
+    <file>translations/app_es.qm</file>
+    <file>translations/app_fr.qm</file>
+    <file>translations/app_it.qm</file>
+    <file>translations/app_pt_BR.qm</file>
+  </qresource>
+</RCC>

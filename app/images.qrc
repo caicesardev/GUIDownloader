@@ -1,5 +1,14 @@
 <RCC>
   <qresource>
-    <file>../res/images/downloading.png</file>
+    <file>../res/images/logo.png</file>
+    <file>../res/images/logo.svg</file>
+    <file>../res/images/arrow-dark.svg</file>
+    <file>../res/images/arrow-light.svg</file>
+    <file>../res/images/cats/asleep.svg</file>
+    <file>../res/images/cats/done.svg</file>
+    <file>../res/images/cats/failure.svg</file>
+    <file>../res/images/cats/peek.svg</file>
+    <file>../res/images/cats/peek-joy.svg</file>
+    <file>../res/images/cats/walker-head.svg</file>
   </qresource>
 </RCC>

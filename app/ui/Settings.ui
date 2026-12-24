@@ -3,278 +3,193 @@
  <class>Settings</class>
  <widget class="QDialog" name="Settings">
   <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>500</width>
-    <height>380</height>
-   </rect>
+   <rect><x>0</x><y>0</y><width>720</width><height>690</height></rect>
   </property>
-  <property name="font">
-   <font>
-    <family>Inter</family>
-    <pointsize>11</pointsize>
-    <stylestrategy>PreferAntialias</stylestrategy>
-    <hintingpreference>PreferFullHinting</hintingpreference>
-   </font>
+  <property name="minimumSize">
+   <size><width>720</width><height>690</height></size>
   </property>
-  <property name="windowTitle">
-   <string>Configuración</string>
-  </property>
+  <property name="windowTitle"><string>Settings</string></property>
   <property name="windowIcon">
    <iconset resource="../images.qrc">
-    <normaloff>:/res/images/downloading.png</normaloff>:/res/images/downloading.png</iconset>
+    <normaloff>:/res/images/logo.png</normaloff>:/res/images/logo.png</iconset>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QVBoxLayout" name="settings_layout">
+   <property name="spacing"><number>14</number></property>
+   <property name="leftMargin"><number>24</number></property>
+   <property name="topMargin"><number>18</number></property>
+   <property name="rightMargin"><number>24</number></property>
+   <property name="bottomMargin"><number>18</number></property>
    <item>
-    <widget class="QFrame" name="central_frame">
-     <property name="sizePolicy">
-      <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
-       <horstretch>0</horstretch>
-       <verstretch>0</verstretch>
-      </sizepolicy>
-     </property>
-     <property name="frameShape">
-      <enum>QFrame::Shape::NoFrame</enum>
-     </property>
-     <layout class="QVBoxLayout" name="verticalLayout_2">
-      <property name="topMargin">
-       <number>0</number>
-      </property>
-      <property name="bottomMargin">
-       <number>0</number>
-      </property>
-      <item>
-       <widget class="QFrame" name="lbl_frame">
-        <property name="frameShape">
-         <enum>QFrame::Shape::NoFrame</enum>
-        </property>
-        <layout class="QVBoxLayout" name="verticalLayout_4">
-         <property name="leftMargin">
-          <number>0</number>
-         </property>
-         <property name="rightMargin">
-          <number>0</number>
-         </property>
-         <item>
-          <widget class="QLabel" name="lbl_settings">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="font">
-            <font>
-             <family>Inter</family>
-             <pointsize>17</pointsize>
-             <bold>true</bold>
-             <stylestrategy>PreferAntialias</stylestrategy>
-             <hintingpreference>PreferFullHinting</hintingpreference>
-            </font>
-           </property>
-           <property name="text">
-            <string>Configuración</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="lbl_settings_description">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="text">
-            <string>Administra los parámetros de la aplicación</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </widget>
-      </item>
-      <item>
-       <widget class="QGroupBox" name="group_box_settings">
-        <property name="sizePolicy">
-         <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
-          <horstretch>0</horstretch>
-          <verstretch>0</verstretch>
-         </sizepolicy>
-        </property>
-        <property name="font">
-         <font>
-          <family>Inter</family>
-          <pointsize>11</pointsize>
-          <stylestrategy>PreferAntialias</stylestrategy>
-          <hintingpreference>PreferFullHinting</hintingpreference>
-         </font>
-        </property>
-        <property name="title">
-         <string>Descargas</string>
-        </property>
-        <property name="flat">
-         <bool>true</bool>
-        </property>
-        <layout class="QGridLayout" name="gridLayout">
-         <item row="1" column="2">
-          <widget class="QToolButton" name="open_btn">
-           <property name="minimumSize">
-            <size>
-             <width>35</width>
-             <height>35</height>
-            </size>
-           </property>
-           <property name="font">
-            <font>
-             <family>Inter</family>
-             <pointsize>11</pointsize>
-             <stylestrategy>PreferAntialias</stylestrategy>
-             <hintingpreference>PreferFullHinting</hintingpreference>
-            </font>
-           </property>
-           <property name="cursor">
-            <cursorShape>PointingHandCursor</cursorShape>
-           </property>
-           <property name="toolTip">
-            <string>Seleccionar carpeta</string>
-           </property>
-           <property name="text">
-            <string>...</string>
-           </property>
-          </widget>
-         </item>
-         <item row="1" column="0">
-          <widget class="QLabel" name="path_label">
-           <property name="text">
-            <string>Ruta:</string>
-           </property>
-          </widget>
-         </item>
-         <item row="2" column="0">
-          <widget class="QLabel" name="ffmpeg_label">
-           <property name="text">
-            <string>FFMPEG:</string>
-           </property>
-          </widget>
-         </item>
-         <item row="2" column="1">
-          <widget class="QLineEdit" name="ffmpeg_path_edit">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>35</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Carpeta que contiene ffmpeg. Déjalo vacío para usar el incluido.</string>
-           </property>
-           <property name="placeholderText">
-            <string>Automático (FFmpeg incluido)</string>
-           </property>
-           <property name="clearButtonEnabled">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item row="1" column="1">
-          <widget class="QLineEdit" name="path_edit">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>35</height>
-            </size>
-           </property>
-           <property name="readOnly">
-            <bool>true</bool>
-           </property>
-           <property name="placeholderText">
-            <string>Ruta de descarga...</string>
-           </property>
-          </widget>
-         </item>
-         <item row="2" column="2">
-          <widget class="QToolButton" name="open_ffmpeg_path">
-           <property name="minimumSize">
-            <size>
-             <width>35</width>
-             <height>35</height>
-            </size>
-           </property>
-           <property name="cursor">
-            <cursorShape>PointingHandCursor</cursorShape>
-           </property>
-           <property name="text">
-            <string>...</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </widget>
-      </item>
-      <item>
-       <widget class="QGroupBox" name="group_box_session">
-        <property name="font">
-         <font>
-          <family>Inter</family>
-          <pointsize>11</pointsize>
-          <stylestrategy>PreferAntialias</stylestrategy>
-          <hintingpreference>PreferFullHinting</hintingpreference>
-         </font>
-        </property>
-        <property name="title">
-         <string>Sesión de YouTube</string>
-        </property>
-        <property name="flat">
-         <bool>true</bool>
-        </property>
-        <layout class="QFormLayout" name="session_form_layout">
-         <property name="fieldGrowthPolicy">
-          <enum>QFormLayout::FieldGrowthPolicy::AllNonFixedFieldsGrow</enum>
-         </property>
-         <item row="0" column="0">
-          <widget class="QLabel" name="lbl_session_browser">
-           <property name="text">
-            <string>Navegador:</string>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="1">
-          <widget class="QComboBox" name="combo_session_browser">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>35</height>
-            </size>
-           </property>
-           <property name="cursor">
-            <cursorShape>PointingHandCursor</cursorShape>
-           </property>
-           <property name="toolTip">
-            <string>Navegador en el que has iniciado sesión en YouTube</string>
-           </property>
-          </widget>
-         </item>
-         <item row="1" column="0" colspan="2">
-          <widget class="QLabel" name="lbl_session_warning">
-           <property name="text">
-            <string>Actívalo solo si YouTube te pide confirmar que no eres un bot. La aplicación leerá las cookies de ese navegador para usar tu sesión, y YouTube podría restringir tu cuenta.</string>
-           </property>
-           <property name="wordWrap">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </widget>
-      </item>
+    <widget class="OutlinedLabel" name="lbl_window_title">
+     <property name="text"><string>Settings</string></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lbl_settings_description">
+     <property name="text"><string>Changes are saved and applied automatically.</string></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="HardShadowGroupBox" name="group_appearance">
+     <property name="title"><string>Appearance</string></property>
+     <layout class="QFormLayout" name="group_appearance_layout">
+      <property name="fieldGrowthPolicy"><enum>QFormLayout::FieldGrowthPolicy::AllNonFixedFieldsGrow</enum></property>
+      <property name="labelAlignment"><set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set></property>
+      <property name="horizontalSpacing"><number>16</number></property>
+      <property name="verticalSpacing"><number>10</number></property>
+        <item row="0" column="0">
+         <widget class="QLabel" name="lbl_language">
+          <property name="text"><string>Language</string></property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QComboBox" name="combo_language">
+          <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+          <property name="accessibleName"><string>Language</string></property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="lbl_theme">
+          <property name="text"><string>Theme</string></property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QComboBox" name="combo_theme">
+          <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+          <property name="accessibleName"><string>Theme</string></property>
+         </widget>
+        </item>
      </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="HardShadowGroupBox" name="group_downloads">
+     <property name="title"><string>Downloads</string></property>
+     <layout class="QFormLayout" name="group_downloads_layout">
+      <property name="fieldGrowthPolicy"><enum>QFormLayout::FieldGrowthPolicy::AllNonFixedFieldsGrow</enum></property>
+      <property name="labelAlignment"><set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set></property>
+      <property name="horizontalSpacing"><number>16</number></property>
+      <property name="verticalSpacing"><number>10</number></property>
+        <item row="0" column="0">
+         <widget class="QLabel" name="lbl_destination">
+          <property name="text"><string>Folder</string></property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <layout class="QHBoxLayout" name="destination_edit_layout">
+          <property name="spacing"><number>8</number></property>
+          <item>
+           <widget class="QLineEdit" name="destination_edit">
+            <property name="minimumSize"><size><width>0</width><height>38</height></size></property>
+            <property name="toolTip"><string>Folder where downloads are saved</string></property>
+            <property name="readOnly"><bool>true</bool></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="HardShadowButton" name="btn_change_destination">
+            <property name="minimumSize"><size><width>90</width><height>38</height></size></property>
+            <property name="text"><string>Change…</string></property>
+            <property name="autoDefault"><bool>false</bool></property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="lbl_ffmpeg">
+          <property name="text"><string>FFmpeg</string></property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <layout class="QHBoxLayout" name="ffmpeg_edit_layout">
+          <property name="spacing"><number>8</number></property>
+          <item>
+           <widget class="QLineEdit" name="ffmpeg_edit">
+            <property name="minimumSize"><size><width>0</width><height>38</height></size></property>
+            <property name="toolTip"><string>Folder that contains FFmpeg. Leave it empty to use the included one.</string></property>
+            <property name="placeholderText"><string>Automatic (FFmpeg included)</string></property>
+            <property name="clearButtonEnabled"><bool>true</bool></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="HardShadowButton" name="btn_change_ffmpeg">
+            <property name="minimumSize"><size><width>90</width><height>38</height></size></property>
+            <property name="text"><string>Change…</string></property>
+            <property name="autoDefault"><bool>false</bool></property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="HardShadowGroupBox" name="group_session">
+     <property name="title"><string>YouTube session</string></property>
+     <layout class="QFormLayout" name="group_session_layout">
+      <property name="fieldGrowthPolicy"><enum>QFormLayout::FieldGrowthPolicy::AllNonFixedFieldsGrow</enum></property>
+      <property name="labelAlignment"><set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set></property>
+      <property name="horizontalSpacing"><number>16</number></property>
+      <property name="verticalSpacing"><number>10</number></property>
+        <item row="0" column="0">
+         <widget class="QLabel" name="lbl_session_browser">
+          <property name="text"><string>Browser</string></property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QComboBox" name="combo_session_browser">
+          <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+          <property name="accessibleName"><string>Browser</string></property>
+         </widget>
+        </item>
+        <item row="1" column="0" colspan="2">
+         <widget class="QLabel" name="lbl_session_warning">
+          <property name="text"><string>Turn it on only if YouTube asks you to confirm that you are not a bot. Firefox is the most reliable; close any other browser completely first. The app will read the cookies of that browser, and YouTube might restrict your account.</string></property>
+          <property name="wordWrap"><bool>true</bool></property>
+          <property name="muted" stdset="0"><bool>true</bool></property>
+         </widget>
+        </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <spacer name="settings_spacer">
+     <property name="orientation"><enum>Qt::Orientation::Vertical</enum></property>
+     <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+    </spacer>
+   </item>
+   <item alignment="Qt::AlignmentFlag::AlignRight">
+    <widget class="HardShadowButton" name="btn_close">
+     <property name="text"><string>Close</string></property>
     </widget>
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>OutlinedLabel</class>
+   <extends>QLabel</extends>
+   <header>src.widgets.outlined_label</header>
+  </customwidget>
+  <customwidget>
+   <class>HardShadowButton</class>
+   <extends>QPushButton</extends>
+   <header>src.widgets.hard_shadow</header>
+  </customwidget>
+  <customwidget>
+   <class>HardShadowGroupBox</class>
+   <extends>QGroupBox</extends>
+   <header>src.widgets.hard_shadow</header>
+  </customwidget>
+ </customwidgets>
  <resources>
   <include location="../images.qrc"/>
  </resources>
- <connections/>
+ <connections>
+  <connection>
+   <sender>btn_close</sender>
+   <signal>clicked()</signal>
+   <receiver>Settings</receiver>
+   <slot>reject()</slot>
+  </connection>
+ </connections>
 </ui>

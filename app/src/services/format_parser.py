@@ -17,6 +17,7 @@ def parse_metadata(info: dict[str, Any]) -> VideoMetadata:
         title=info.get("title") or "",
         channel=info.get("channel") or info.get("uploader") or "",
         duration=int(info.get("duration") or 0),
+        thumbnail_url=info.get("thumbnail") or "",
         video_formats=_parse_video_formats(formats),
         audio_formats=_parse_audio_formats(formats),
     )
